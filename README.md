@@ -1,5 +1,7 @@
 # zephyr-components
 
+[简体中文](README.zh-CN.md) | English
+
 A Zephyr module of reusable drivers for off-SoC components: RGB panels,
 touch controllers, PMICs, audio amplifiers and sensors.
 
@@ -11,17 +13,17 @@ APIs and devicetree bindings.
 
 ```text
 zephyr-components/
-├── zephyr/module.yml
-├── CMakeLists.txt
-├── Kconfig
+├── zephyr/module.yml          # module name, build entry and dts_root
+├── CMakeLists.txt             # module build entry
+├── Kconfig                    # module Kconfig entry
 ├── drivers/
-│   └── display/
+│   └── display/               # display component drivers
 │       ├── CMakeLists.txt
-│       ├── Kconfig
-│       └── panel_p0397br009.c
+│       ├── Kconfig            # CONFIG_DISPLAY_POLCD_P0397BR009
+│       └── panel_p0397br009.c # Polcd P0397BR009 panel control
 └── dts/bindings/
-    ├── display/polcd,p0397br009.yaml
-    └── vendor-prefixes.txt
+    ├── display/polcd,p0397br009.yaml  # panel binding
+    └── vendor-prefixes.txt            # polcd vendor prefix
 ```
 
 ## Drivers

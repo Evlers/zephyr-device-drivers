@@ -1,5 +1,7 @@
 # zephyr-components
 
+[English](README.md) | 简体中文
+
 面向 SoC 外部器件的可复用 Zephyr 驱动模块：RGB 面板、触摸控制器、PMIC、
 音频功放和传感器。
 
@@ -10,17 +12,17 @@
 
 ```text
 zephyr-components/
-├── zephyr/module.yml
-├── CMakeLists.txt
-├── Kconfig
+├── zephyr/module.yml          # 模块名、构建入口和 dts_root
+├── CMakeLists.txt             # 模块构建入口
+├── Kconfig                    # 模块 Kconfig 入口
 ├── drivers/
-│   └── display/
+│   └── display/               # 显示类组件驱动
 │       ├── CMakeLists.txt
-│       ├── Kconfig
-│       └── panel_p0397br009.c
+│       ├── Kconfig            # CONFIG_DISPLAY_POLCD_P0397BR009
+│       └── panel_p0397br009.c # Polcd P0397BR009 panel 控制
 └── dts/bindings/
-    ├── display/polcd,p0397br009.yaml
-    └── vendor-prefixes.txt
+    ├── display/polcd,p0397br009.yaml  # panel binding
+    └── vendor-prefixes.txt            # polcd vendor prefix
 ```
 
 ## 驱动
