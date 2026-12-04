@@ -1,0 +1,25 @@
+# Copyright (c) 2026 Evlers
+# SPDX-License-Identifier: Apache-2.0
+
+config DISPLAY_POLCD_P0397BR009
+	bool "Polcd P0397BR009-V5-CTP RGB panel control"
+	default y
+	depends on DISPLAY
+	depends on DT_HAS_POLCD_P0397BR009_ENABLED
+	select GPIO
+	help
+	  Polcd P0397BR009-V5-CTP panel control channel (ST7701S controller,
+	  9-bit bit-banged 3-wire SPI).  The panel initializes itself at
+	  POST_KERNEL and is independent of the RGB display controller.
+
+if DISPLAY_POLCD_P0397BR009
+
+config DISPLAY_POLCD_P0397BR009_INIT_PRIORITY
+	int "Polcd P0397BR009 panel init priority"
+	default 90
+	help
+	  Panel initialization priority.  It must be greater than the display
+	  controller's init priority so the display has blanked the backlight
+	  before the panel is initialized.
+
+endif # DISPLAY_POLCD_P0397BR009

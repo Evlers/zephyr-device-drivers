@@ -1,0 +1,8 @@
+# SPDX-FileCopyrightText: Copyright (c) 2026 Evlers
+# SPDX-License-Identifier: Apache-2.0
+#
+# Device tree binding vendor prefix registry for this module.
+
+# zephyr-keep-sorted-start
+polcd	Shenzhen Polcd Technology Co., Limited
+# zephyr-keep-sorted-stop

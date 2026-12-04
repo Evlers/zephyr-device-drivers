@@ -1,0 +1,33 @@
+# Copyright (c) 2026 Evlers
+# SPDX-License-Identifier: Apache-2.0
+
+description: |
+  Polcd P0397BR009-V5-CTP RGB panel control channel.  The panel uses an
+  ST7701S controller and a 9-bit, bit-banged 3-wire control interface.
+  This node owns that control interface and its optional reset line.  The
+  panel initializes itself at POST_KERNEL and is independent of the display
+  controller; no display phandle is required.
+
+compatible: "polcd,p0397br009"
+
+include: base.yaml
+
+properties:
+  cs-gpios:
+    type: phandle-array
+    required: true
+    description: Panel chip-select GPIO.
+
+  sck-gpios:
+    type: phandle-array
+    required: true
+    description: Panel control clock GPIO.
+
+  sda-gpios:
+    type: phandle-array
+    required: true
+    description: Panel control data GPIO.
+
+  reset-gpios:
+    type: phandle-array
+    description: Optional panel reset GPIO; may be driven externally.
