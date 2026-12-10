@@ -4,5 +4,6 @@
 # Device tree binding vendor prefix registry for this module.
 
 # zephyr-keep-sorted-start
+everanalog	Everanalog Integrated Circuit Limited
 polcd	Shenzhen Polcd Technology Co., Limited
 # zephyr-keep-sorted-stop

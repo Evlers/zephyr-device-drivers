@@ -1,0 +1,24 @@
+# Copyright (c) 2026 Evlers
+# SPDX-License-Identifier: Apache-2.0
+
+description: |
+  Everanalog EA3056 three buck regulators and LDO.
+
+  The driver expects four child nodes named "buck1", "buck2", "buck3" and
+  "ldo".  Each child requires its feedback divider; with I2C voltage control
+  disabled the output is 0.6 V times (top + bottom) / bottom.  The VREF
+  registers are preserved at boot, so an existing setting programmed by an
+  earlier stage is not overwritten.
+compatible: "everanalog,ea3056"
+include: i2c-device.yaml
+child-binding:
+  include: regulator.yaml
+  properties:
+    feedback-top-ohms:
+      type: int
+      required: true
+      description: Upper resistor of the rail feedback divider in ohms.
+    feedback-bottom-ohms:
+      type: int
+      required: true
+      description: Lower resistor of the rail feedback divider in ohms.

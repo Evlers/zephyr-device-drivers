@@ -1,6 +1,19 @@
 # Copyright (c) 2026 Evlers
 # SPDX-License-Identifier: Apache-2.0
 
+config REGULATOR_EA3056
+	bool "Everanalog EA3056 PMIC regulators"
+	default y
+	depends on REGULATOR && DT_HAS_EVERANALOG_EA3056_ENABLED
+	select I2C
+	help
+	  Enable support for the three buck outputs and the LDO of the EA3056.
+
+config REGULATOR_EA3056_INIT_PRIORITY
+	int
+	default 80
+	depends on REGULATOR_EA3056
+
 config REGULATOR_BQ24259
 	bool "TI BQ24259 power-path regulators"
 	default y
