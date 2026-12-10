@@ -1,3 +1,7 @@
+# Copyright (c) 2026 Evlers
 # SPDX-License-Identifier: Apache-2.0
 
 rsource "display/Kconfig"
+rsource "mfd/Kconfig"
+rsource "charger/Kconfig"
+rsource "regulator/Kconfig"

@@ -1,0 +1,36 @@
+# Copyright (c) 2026 Evlers
+# SPDX-License-Identifier: Apache-2.0
+
+config CHARGER_BQ24259
+	bool "TI BQ24259 battery charger"
+	default y
+	depends on CHARGER
+	depends on DT_HAS_TI_BQ24259_CHARGER_ENABLED
+	select MFD_BQ24259
+	select GPIO
+	help
+	  I2C battery charger driver for the TI BQ24259.  It implements the
+	  Zephyr charger API, the two-read fault protocol and optional INT GPIO
+	  handling.  The I2C watchdog is off by default and is refreshed by the
+	  driver when enabled.  OTG and BATFET are provided by the matching
+	  regulator children.
+
+if CHARGER_BQ24259
+
+config CHARGER_BQ24259_INIT_PRIORITY
+	int "BQ24259 charger init priority"
+	default 90
+	help
+	  POST_KERNEL initialization priority.  Must run after the MFD parent.
+
+config CHARGER_BQ24259_READ_ONLY
+	bool "Read-only BQ24259 diagnostics"
+	default n
+	help
+	  Block writes to the BQ24259 MFD and all children. Do not configure INT and
+	  do not poll.  Initialization only reads the system status; register
+	  09h is not read because reading it clears the latched fault.  All
+	  setters and fault reads return -EROFS.  Use this for a hardware
+	  baseline that must preserve the charger configuration.
+
+endif # CHARGER_BQ24259

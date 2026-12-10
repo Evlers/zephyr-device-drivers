@@ -1,0 +1,20 @@
+# Copyright (c) 2026 Evlers
+# SPDX-License-Identifier: Apache-2.0
+
+config MFD_BQ24259
+	bool
+	default y
+	depends on DT_HAS_TI_BQ24259_ENABLED
+	select MFD
+	select I2C
+	help
+	  Shared register access for the TI BQ24259 charger/regulator MFD.
+
+config MFD_BQ24259_INIT_RETRIES
+	int "BQ24259 identification retries"
+	default 3
+	range 1 10
+	depends on MFD_BQ24259
+	help
+	  Number of times identification is retried during initialization.
+	  The charger may still be powering up when the driver first probes it.

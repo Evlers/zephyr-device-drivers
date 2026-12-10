@@ -1,0 +1,18 @@
+# Copyright (c) 2026 Evlers
+# SPDX-License-Identifier: Apache-2.0
+
+config REGULATOR_BQ24259
+	bool "TI BQ24259 power-path regulators"
+	default y
+	depends on REGULATOR
+	depends on DT_HAS_TI_BQ24259_REGULATOR_ENABLED
+	select MFD_BQ24259
+	help
+	  Enable the BQ24259 OTG boost and BATFET regulator children.
+
+config REGULATOR_BQ24259_INIT_PRIORITY
+	int "BQ24259 regulator init priority"
+	default 85
+	depends on REGULATOR_BQ24259
+	help
+	  POST_KERNEL initialization priority.  Must run after the MFD parent.

@@ -1,0 +1,55 @@
+# Copyright (c) 2026 Evlers
+# SPDX-License-Identifier: Apache-2.0
+
+description: |
+  TI BQ24259 power-path regulators.
+
+  The container is a child of the "ti,bq24259" MFD node.  It supports optional
+  children named "otg" and "batfet":
+
+    otg    - OTG 5 V boost output (4.55..5.51 V, 64 mV steps, 1 A or 1.5 A current limit)
+    batfet - battery FET switch (enable/disable; disable enters ship mode)
+
+compatible: "ti,bq24259-regulator"
+
+include: base.yaml
+
+child-binding:
+  include:
+    - name: regulator.yaml
+      property-allowlist:
+        - regulator-name
+        - regulator-init-microvolt
+        - regulator-init-microamp
+        - regulator-min-microamp
+        - regulator-max-microamp
+        - regulator-min-microvolt
+        - regulator-max-microvolt
+        - regulator-boot-on
+        - regulator-boot-off
+        - regulator-always-on
+
+examples:
+  - |
+    bq24259: pmic@6b {
+      compatible = "ti,bq24259";
+      reg = <0x6b>;
+      system-min-microvolt = <3500000>;
+
+      regulators {
+        compatible = "ti,bq24259-regulator";
+
+        otg {
+          regulator-name = "bq24259-otg";
+          regulator-min-microvolt = <4550000>;
+          regulator-max-microvolt = <5510000>;
+          regulator-init-microvolt = <4998000>;
+          regulator-boot-off;
+        };
+
+        batfet {
+          regulator-name = "bq24259-batfet";
+          regulator-boot-on;
+        };
+      };
+    };

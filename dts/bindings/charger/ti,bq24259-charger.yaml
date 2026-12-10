@@ -1,0 +1,175 @@
+# Copyright (c) 2026 Evlers
+# SPDX-License-Identifier: Apache-2.0
+
+description: |
+  TI BQ24259 battery charger child.
+
+  The charger is a child of the "ti,bq24259" MFD node and owns the charge
+  current/voltage limits, termination, input regulation, watchdog, status,
+  faults and the optional INT GPIO.  OTG boost and BATFET are separate
+  regulators under the "ti,bq24259-regulator" container.
+
+  The charge current and voltage limits are rounded down to supported settings
+  and enforced when changed at runtime. Precharge and termination are also
+  programmed at initialization. The optional input limits are written only
+  when their properties are present.  The I2C watchdog is disabled by default;
+  when enabled, the driver refreshes it at half the configured timeout.
+
+compatible: "ti,bq24259-charger"
+
+include:
+  - name: battery.yaml
+    property-allowlist:
+      - precharge-current-microamp
+      - charge-term-current-microamp
+      - constant-charge-current-max-microamp
+      - constant-charge-voltage-max-microvolt
+
+properties:
+  constant-charge-current-max-microamp:
+    required: true
+
+  constant-charge-voltage-max-microvolt:
+    required: true
+
+  precharge-current-microamp:
+    default: 128000
+
+  charge-term-current-microamp:
+    default: 128000
+
+  input-current-limit-microamp:
+    type: int
+    description: |
+      Optional input current limit in microamperes.  When absent, REG00 is
+      left untouched so the chip keeps its HIZ state and PSEL/OTG source
+      limit.  When present, the driver uses the largest supported value not
+      above the request (for example 501 mA selects 500 mA); supported values
+      are 100, 150, 500, 900, 1000, 1500, 2000 and 3000 mA.
+
+  input-voltage-limit-microvolt:
+    type: int
+    description: |
+      Optional VINDPM threshold in microvolts, 3880000..5080000 in 80000 uV
+      steps.  When absent, REG00 is left untouched.
+
+  disable-hiz:
+    type: boolean
+    description: |
+      Clear EN_HIZ during initialization.  By default the driver preserves
+      the chip's HIZ state and only changes it when this property is present
+      or when OTG is enabled at runtime.
+
+  charge-termination:
+    type: int
+    enum: [0, 1]
+    description: Optional automatic charge termination setting. Zero disables it.
+
+  safety-timer-hours:
+    type: int
+    enum: [0, 5, 8, 12, 20]
+    description: Optional fast-charge safety timer period. Zero disables it.
+
+  safety-timer-slowdown:
+    type: int
+    enum: [0, 1]
+    description: |
+      Optional selection of half-speed safety timing during input DPM,
+      thermal regulation or FORCE_20PCT mode. One enables slowdown.
+
+  precharge-threshold-microvolt:
+    type: int
+    enum: [2800000, 3000000]
+    description: Optional battery voltage for switching to fast charge.
+
+  recharge-offset-microvolt:
+    type: int
+    enum: [100000, 300000]
+    description: Optional drop below the regulation target that starts recharging.
+
+  thermal-regulation-celsius:
+    type: int
+    enum: [60, 80, 100, 120]
+    description: Optional die temperature at which charge current is reduced.
+
+  boost-hot-celsius:
+    type: int
+    enum: [55, 60, 65, 0]
+    description: |
+      Optional hot threshold in boost mode, nominal for a 103AT thermistor.
+      Zero disables boost thermistor qualification.
+
+  boost-cold-celsius:
+    type: int
+    min: -20
+    max: -10
+    description: |
+      Optional cold threshold in boost mode. The only supported settings are
+      -10 and -20 degrees Celsius, nominal for a 103AT thermistor; other values
+      are rejected by a build-time check.
+
+  force-20-percent:
+    type: boolean
+    description: |
+      Use 20 percent of the programmed fast-charge current and half the
+      programmed precharge current. The current properties are interpreted as
+      effective values. Automatic termination is disabled in this mode.
+      The host must supervise charging and stop it when the battery is full.
+
+  watchdog-timeout-ms:
+    type: int
+    default: 0
+    enum: [0, 40000, 80000, 160000]
+    description: |
+      I2C watchdog timeout.  Zero disables the watchdog.  When nonzero the
+      driver resets it automatically at half the timeout.
+
+  poll-interval-ms:
+    type: int
+    default: 1000
+    min: 0
+    max: 60000
+    description: |
+      Status and fault poll interval.  The BQ24259 INT pin pulses low for
+      about 256 us; it can be missed when another device holds a shared
+      interrupt line low.  Polling is the fallback for those cases.  Zero
+      disables periodic polling; interrupt edges still trigger a poll pass.
+
+  keep-fault-masks:
+    type: boolean
+    description: |
+      Preserve the existing CHRG_FAULT and BAT_FAULT interrupt enable bits.
+      The driver enables both sources by default.
+
+  charge-disable:
+    type: boolean
+    description: |
+      Clear CHG_CONFIG at boot instead of enabling a charge cycle.  By
+      default the driver enables charging.
+
+  int-gpios:
+    type: phandle-array
+    description: |
+      Optional active-low BQ24259 INT input.  The pin pulses low for about
+      256 us; the driver schedules a status/fault poll pass on the falling
+      edge.  Do not point this at the same GPIO as another device unless the
+      system intentionally shares the line and keeps the poll fallback.
+
+examples:
+  - |
+    bq24259: pmic@6b {
+      compatible = "ti,bq24259";
+      reg = <0x6b>;
+      status = "okay";
+
+      bq24259_charger: charger {
+        compatible = "ti,bq24259-charger";
+        constant-charge-current-max-microamp = <1024000>;
+        constant-charge-voltage-max-microvolt = <4208000>;
+        precharge-current-microamp = <128000>;
+        charge-term-current-microamp = <128000>;
+        watchdog-timeout-ms = <0>;
+        poll-interval-ms = <1000>;
+        int-gpios = <&gpio0 3 (GPIO_ACTIVE_LOW | GPIO_PULL_UP)>;
+      };
+    };

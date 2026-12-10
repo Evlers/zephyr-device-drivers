@@ -1,0 +1,27 @@
+# Copyright (c) 2026 Evlers
+# SPDX-License-Identifier: Apache-2.0
+
+description: |
+  TI BQ24259 I2C-controlled 2 A single-cell battery charger with narrow VDC
+  power-path management and USB OTG boost.
+
+  This node is the MFD parent and owns the I2C address and shared register
+  access.  The charger is a "ti,bq24259-charger" child; the power path
+  regulators are children of a "ti,bq24259-regulator" child node.
+
+compatible: "ti,bq24259"
+
+include: i2c-device.yaml
+
+properties:
+  reg:
+    required: true
+
+  system-min-microvolt:
+    type: int
+    enum: [3000000, 3100000, 3200000, 3300000, 3400000, 3500000, 3600000, 3700000]
+    description: |
+      Optional SYS_MIN voltage threshold in microvolts. The power path uses
+      this threshold when the battery voltage is low. The SYS output can
+      rise above it as battery voltage increases. Omit to keep the existing
+      setting.
