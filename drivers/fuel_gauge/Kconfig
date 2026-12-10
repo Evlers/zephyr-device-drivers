@@ -1,0 +1,37 @@
+# Copyright (c) 2026 Evlers
+# SPDX-License-Identifier: Apache-2.0
+
+config FUEL_GAUGE_MAX17055
+	bool "Maxim MAX17055 ModelGauge m5 EZ fuel gauge"
+	default y
+	depends on FUEL_GAUGE
+	depends on DT_HAS_MAXIM_MAX17055_FUEL_GAUGE_ENABLED
+	select I2C
+	select CRC
+	select GPIO
+	help
+	  I2C fuel-gauge driver for the MAX17055.  It implements the Zephyr
+	  fuel_gauge API, the ModelGauge m5 EZ configuration sequence and optional
+	  ALRT GPIO handling.
+
+if FUEL_GAUGE_MAX17055
+
+config FUEL_GAUGE_MAX17055_INIT_MODEL
+	bool "Configure the ModelGauge m5 EZ model after a POR"
+	default y
+	help
+	  When Status.POR is set, write DesignCap, dQAcc, dPAcc, IChgTerm,
+	  FullSOCThr and VEmpty and reload ModelCfg.  Learned values are lost
+	  on POR; with POR clear the model registers are never rewritten.
+	  Disable this for read-only hardware diagnostics.
+
+config FUEL_GAUGE_MAX17055_INIT_RUNTIME
+	bool "Apply Config/Config2 on every boot"
+	default y
+	help
+	  Update Config/Config2 for the selected thermistor path and shared
+	  alert bits, and enforce IChgTerm, FullSOCThr and VEmpty from
+	  devicetree.  Learned values and the EZ model registers are not
+	  touched.  Disable this for a strictly read-only hardware test image.
+
+endif # FUEL_GAUGE_MAX17055

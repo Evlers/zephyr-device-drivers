@@ -1,0 +1,105 @@
+# Copyright (c) 2026 Evlers
+# SPDX-License-Identifier: Apache-2.0
+
+description: |
+  Maxim MAX17055 ModelGauge m5 EZ fuel gauge, exposed through the standard
+  Zephyr fuel_gauge API.
+
+  Zephyr 4.5 already ships a sensor-class binding for maxim,max17055.  This
+  binding uses a distinct compatible so the fuel-gauge driver and the sensor
+  driver can coexist in the same tree without a duplicate-compatible error.
+
+compatible: "maxim,max17055-fuel-gauge"
+
+include: [i2c-device.yaml, fuel-gauge.yaml]
+
+properties:
+  sense-resistor-micro-ohms:
+    type: int
+    required: true
+    min: 1000
+    max: 1000000
+    description: |
+      Sense resistor between CSP and CSN in micro-ohms (for example 5000 for
+      5 milliohms).  The current and capacity resolutions are derived from it.
+
+  design-capacity-mah:
+    type: int
+    required: true
+    min: 1
+    max: 65535
+    description: Label capacity of the cell in mAh.
+
+  design-voltage-mv:
+    type: int
+    required: true
+    min: 2500
+    max: 4500
+    description: Nominal cell voltage in mV, reported as design voltage.
+
+  empty-voltage-mv:
+    type: int
+    default: 3300
+    min: 2000
+    max: 5000
+    description: |
+      VEmpty target in mV, 10 mV resolution.  The gauge declares 0% at this
+      voltage under load.
+
+  recovery-voltage-mv:
+    type: int
+    default: 3880
+    min: 2000
+    max: 5080
+    description: |
+      VEmpty recovery threshold in mV, 40 mV resolution.  Empty detection is
+      re-enabled once the cell rises above this voltage.
+
+  charge-voltage-mv:
+    type: int
+    default: 4200
+    min: 2500
+    max: 4500
+    description: |
+      Charge voltage used to select ModelCfg.VChg.  Values above 4250 mV set
+      VChg for 4.3 V to 4.4 V cells.
+
+  charge-term-current-ua:
+    type: int
+    required: true
+    min: 1
+    max: 20000000
+    description: |
+      Charge termination current in microamperes, programmed into IChgTerm.
+      It must match the charger's termination current.
+
+  full-soc-threshold-percent:
+    type: int
+    default: 75
+    min: 0
+    max: 100
+    description: |
+      FullSOCThr percentage.  The gauge reports full qualification (FStat.FQ)
+      when this threshold is reached.
+
+  model-id:
+    type: int
+    default: 0
+    enum: [0, 2, 6]
+    description: |
+      ModelGauge m5 EZ model: 0 for most lithium cobalt-oxide cells, 2 for
+      NCR/NCA cells, 6 for LiFePO4.
+
+  external-thermistor:
+    type: boolean
+    description: |
+      Select the external NTC thermistor path (Config.TSEL/TEN/ETHRM).  When
+      absent, the internal die temperature is used.
+
+  alert-gpios:
+    type: phandle-array
+    description: |
+      Optional active-low MAX17055 ALRT output.  When present, the driver
+      enables battery insertion/removal and 1% SOC alerts and schedules a
+      Status read on the falling edge.  The driver clears only its own Status
+      register.

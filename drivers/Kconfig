@@ -4,4 +4,5 @@
 rsource "display/Kconfig"
 rsource "mfd/Kconfig"
 rsource "charger/Kconfig"
+rsource "fuel_gauge/Kconfig"
 rsource "regulator/Kconfig"
