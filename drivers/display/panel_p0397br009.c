@@ -34,42 +34,27 @@ struct p0397br009_config {
 	struct gpio_dt_spec reset;
 };
 
-static void p0397br009_sclk(const struct p0397br009_config *cfg, int level)
+static int p0397br009_write_byte(const struct p0397br009_config *cfg,
+				bool is_data, uint8_t value)
 {
-	(void)gpio_pin_set_dt(&cfg->sck, level);
-}
+	uint16_t word = (is_data ? BIT(8) : 0U) | value;
+	int ret = gpio_pin_set_dt(&cfg->cs, 1);
 
-static void p0397br009_sda(const struct p0397br009_config *cfg, int level)
-{
-	(void)gpio_pin_set_dt(&cfg->sda, level);
-}
-
-static void p0397br009_write_byte(const struct p0397br009_config *cfg,
-			       bool is_data, uint8_t value)
-{
-	/* cs-gpios is GPIO_ACTIVE_LOW: logical 1 asserts CS. */
-	(void)gpio_pin_set_dt(&cfg->cs, 1);
-	p0397br009_sda(cfg, is_data ? 1 : 0);
-	p0397br009_sclk(cfg, 0);
-	p0397br009_sclk(cfg, 1);
-
-	for (int bit = 7; bit >= 0; bit--) {
-		p0397br009_sda(cfg, (value >> bit) & 1U);
-		p0397br009_sclk(cfg, 0);
-		p0397br009_sclk(cfg, 1);
+	for (int bit = 8; bit >= 0 && ret == 0; bit--) {
+		ret = gpio_pin_set_dt(&cfg->sda, (word >> bit) & 1U);
+		if (ret == 0) {
+			ret = gpio_pin_set_dt(&cfg->sck, 0);
+		}
+		if (ret == 0) {
+			ret = gpio_pin_set_dt(&cfg->sck, 1);
+		}
 	}
-	(void)gpio_pin_set_dt(&cfg->cs, 0);
+
+	/* Always attempt to release the bus, preserving the first error. */
+	int release = gpio_pin_set_dt(&cfg->cs, 0);
+
 	k_busy_wait(1);
-}
-
-static void p0397br009_command(const struct p0397br009_config *cfg, uint8_t cmd)
-{
-	p0397br009_write_byte(cfg, false, cmd);
-}
-
-static void p0397br009_data(const struct p0397br009_config *cfg, uint8_t data)
-{
-	p0397br009_write_byte(cfg, true, data);
+	return ret != 0 ? ret : release;
 }
 
 static const struct p0397br009_cmd p0397br009_init_sequence[] = {
@@ -188,16 +173,19 @@ static int p0397br009_init(const struct device *dev)
 	for (size_t i = 0U; i < ARRAY_SIZE(p0397br009_init_sequence); i++) {
 		const struct p0397br009_cmd *entry = &p0397br009_init_sequence[i];
 
-		p0397br009_command(cfg, entry->cmd);
-		for (uint8_t j = 0U; j < entry->len; j++) {
-			p0397br009_data(cfg, entry->data[j]);
+		ret = p0397br009_write_byte(cfg, false, entry->cmd);
+		for (uint8_t j = 0U; j < entry->len && ret == 0; j++) {
+			ret = p0397br009_write_byte(cfg, true, entry->data[j]);
+		}
+		if (ret != 0) {
+			LOG_ERR("panel command 0x%02x failed: %d", entry->cmd, ret);
+			return ret;
 		}
 		if (entry->delay_ms != 0U) {
 			k_msleep(entry->delay_ms);
 		}
 	}
 
-	(void)gpio_pin_set_dt(&cfg->cs, 0);
 	LOG_INF("P0397BR009 panel initialized");
 	return 0;
 }
