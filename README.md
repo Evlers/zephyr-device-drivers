@@ -1,4 +1,4 @@
-# zephyr-components
+# zephyr-device-drivers
 
 [简体中文](README.zh-CN.md) | English
 
@@ -12,7 +12,7 @@ APIs and devicetree bindings.
 ## Layout
 
 ```text
-zephyr-components/
+zephyr-device-drivers/
 ├── zephyr/module.yml          # module name, build entry and dts_root
 ├── CMakeLists.txt             # module build entry
 ├── Kconfig                    # module Kconfig entry
@@ -52,7 +52,7 @@ does not need to reference it with a `panel` phandle.
 Add the module to the build before `find_package(Zephyr)`, for example:
 
 ```cmake
-list(APPEND EXTRA_ZEPHYR_MODULES "/path/to/zephyr-components")
+list(APPEND EXTRA_ZEPHYR_MODULES "/path/to/zephyr-device-drivers")
 ```
 
 The module exposes its bindings through `dts_root`, so no extra devicetree

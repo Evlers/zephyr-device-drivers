@@ -1,4 +1,4 @@
-# zephyr-components
+# zephyr-device-drivers
 
 [English](README.md) | 简体中文
 
@@ -11,7 +11,7 @@
 ## 目录
 
 ```text
-zephyr-components/
+zephyr-device-drivers/
 ├── zephyr/module.yml          # 模块名、构建入口和 dts_root
 ├── CMakeLists.txt             # 模块构建入口
 ├── Kconfig                    # 模块 Kconfig 入口
@@ -51,7 +51,7 @@ phandle 引用它。
 在 `find_package(Zephyr)` 之前把模块加入构建，例如：
 
 ```cmake
-list(APPEND EXTRA_ZEPHYR_MODULES "/path/to/zephyr-components")
+list(APPEND EXTRA_ZEPHYR_MODULES "/path/to/zephyr-device-drivers")
 ```
 
 模块通过 `dts_root` 暴露 binding，不需要额外的 devicetree 配置。
