@@ -433,8 +433,27 @@ int bq24259_charge_set(const struct device *dev, bool enable)
 	if (ret == 0) {
 		ret = bq24259_read_locked(dev, BQ24259_REG_PWRON_CFG, &power);
 	}
-	if (ret == 0 && enable && (data->otg_requested || (power & BQ24259_OTG_CONFIG) != 0U)) {
-		ret = -EBUSY;
+	if (ret == 0 && enable) {
+		if (data->otg_requested) {
+			ret = -EBUSY;
+		} else if ((power & BQ24259_OTG_CONFIG) != 0U) {
+			uint8_t status;
+
+			/*
+			 * OTG_CONFIG can survive a SoC reset while an external
+			 * VBUS is present.  It is not an active boost session
+			 * then, but leaving the bit set blocks charging.
+			 */
+			ret = bq24259_read_locked(dev, BQ24259_REG_SYSTEM_STATUS, &status);
+			if (ret == 0) {
+				if (FIELD_GET(BQ24259_VBUS_STAT_MASK, status) ==
+				    BQ24259_VBUS_OTG) {
+					ret = -EBUSY;
+				} else {
+					power &= (uint8_t)~BQ24259_OTG_CONFIG;
+				}
+			}
+		}
 	}
 	if (ret == 0) {
 		power &= (uint8_t)~(BQ24259_CHG_CONFIG | BQ24259_REG_RESET | BQ24259_WDT_RESET);
